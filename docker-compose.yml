@@ -1,6 +1,11 @@
 # Local lakehouse stack. Values in ${...} come from .env (see .env.example).
 name: openalex
 
+x-lakekeeper-env: &lakekeeper-env
+  LAKEKEEPER__PG_DATABASE_URL_READ: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/lakekeeper
+  LAKEKEEPER__PG_DATABASE_URL_WRITE: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/lakekeeper
+  LAKEKEEPER__PG_ENCRYPTION_KEY: ${LAKEKEEPER_ENCRYPTION_KEY}
+
 services:
   # Object storage. `weed server -s3` runs master, volume server, filer and S3 gateway in one process.
   # Its built-in Iceberg catalog and Lance server are turned off: Lakekeeper is the only catalog.
@@ -36,6 +41,32 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  # Creates or upgrades Lakekeeper's tables in Postgres, then exits.
+  lakekeeper-migrate:
+    image: quay.io/lakekeeper/catalog:v0.15.1
+    command: ["migrate"]
+    environment: *lakekeeper-env
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Iceberg REST catalog.
+  lakekeeper:
+    image: quay.io/lakekeeper/catalog:v0.15.1
+    command: ["serve"]
+    environment: *lakekeeper-env
+    ports:
+      - "8181:8181"
+    healthcheck:
+      test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      lakekeeper-migrate:
+        condition: service_completed_successfully
 
 volumes:
   seaweedfs-data:
