@@ -68,6 +68,25 @@ services:
       lakekeeper-migrate:
         condition: service_completed_successfully
 
+  # One-shot: bucket, Lakekeeper bootstrap, warehouse. Reuses the SeaweedFS image for its shell and curl.
+  init:
+    image: chrislusf/seaweedfs:4.56
+    entrypoint: ["sh", "/bootstrap.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      S3_REGION: ${S3_REGION}
+      S3_BUCKET: ${S3_BUCKET}
+      LAKEKEEPER_WAREHOUSE: ${LAKEKEEPER_WAREHOUSE}
+    volumes:
+      - ./docker/init/bootstrap.sh:/bootstrap.sh:ro
+    restart: "no"
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+      lakekeeper:
+        condition: service_healthy
+
 volumes:
   seaweedfs-data:
   postgres-data:
