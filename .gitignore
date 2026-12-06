@@ -12,6 +12,12 @@ wheels/
 # Environment variables
 .env
 
+# Raw API pages (staging, deleted after load) and tool output
+data/raw/
+dbt/target/
+dbt/logs/
+airflow/logs/
+
 # Local planning and Claude Code instructions
 CLAUDE.local.md
 docs/PLAN.md
