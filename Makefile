@@ -1,4 +1,4 @@
-.PHONY: lint format test
+.PHONY: lint format test trino
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
@@ -12,3 +12,7 @@ format:
 
 test:
 	uv run pytest
+
+# Open the Trino SQL shell (the stack must be running)
+trino:
+	docker compose exec trino trino --catalog iceberg
