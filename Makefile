@@ -1,4 +1,13 @@
-.PHONY: lint format test trino
+.PHONY: up down lint format test trino
+
+# Start the stack, wait until it is healthy, then show its memory use
+up:
+	docker compose up -d --build --wait
+	docker stats --no-stream $$(docker compose ps -q)
+
+# Stop and remove the containers. Data stays in the volumes.
+down:
+	docker compose down
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
