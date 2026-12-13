@@ -100,6 +100,10 @@ services:
       - ./trino/jvm.config:/etc/trino/jvm.config:ro
     ports:
       - "8080:8080"
+    # Trino needs 40 s or more when the whole stack starts at once. Failed checks during
+    # start_period are not counted; the check command itself comes from the image.
+    healthcheck:
+      start_period: 120s
     depends_on:
       init:
         condition: service_completed_successfully
