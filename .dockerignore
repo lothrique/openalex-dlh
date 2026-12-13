@@ -1,0 +1,4 @@
+# Send only what the Spark image copies. Keeps .env and data out of the build.
+*
+!pyproject.toml
+!uv.lock
