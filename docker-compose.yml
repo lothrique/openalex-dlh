@@ -104,6 +104,25 @@ services:
       init:
         condition: service_completed_successfully
 
+  # PySpark in local mode. The container idles, jobs run with `docker compose exec spark ...`.
+  # `init: true` adds a tiny init process so `docker compose down` stops it at once.
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: openalex-spark:4.1.4
+    command: ["sleep", "infinity"]
+    init: true
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${S3_REGION}
+    volumes:
+      - ./docker/spark/spark-defaults.conf:/app/conf/spark-defaults.conf:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
 volumes:
   seaweedfs-data:
   postgres-data:
