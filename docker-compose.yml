@@ -123,6 +123,7 @@ services:
       AWS_REGION: ${S3_REGION}
     volumes:
       - ./docker/spark/spark-defaults.conf:/app/conf/spark-defaults.conf:ro
+      - ./extraction:/app/extraction:ro
     depends_on:
       init:
         condition: service_completed_successfully
