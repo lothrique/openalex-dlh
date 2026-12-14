@@ -1,4 +1,4 @@
-.PHONY: up down lint format test trino
+.PHONY: up down check lint format test trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -8,6 +8,12 @@ up:
 # Stop and remove the containers. Data stays in the volumes.
 down:
 	docker compose down
+
+# Iceberg smoke test: Spark writes, Trino reads and writes, Spark verifies (the stack must be running)
+check:
+	docker compose exec -T spark spark-submit extraction/smoke_check.py write
+	docker compose exec -T trino trino < trino/check.sql
+	docker compose exec -T spark spark-submit extraction/smoke_check.py verify
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
