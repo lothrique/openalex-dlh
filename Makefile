@@ -1,4 +1,4 @@
-.PHONY: up down check lint format test trino
+.PHONY: up down check size lint format test trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -14,6 +14,10 @@ check:
 	docker compose exec -T spark spark-submit extraction/smoke_check.py write
 	docker compose exec -T trino trino < trino/check.sql
 	docker compose exec -T spark spark-submit extraction/smoke_check.py verify
+
+# Bytes per schema and bucket total against 10 GB; fails above 8 GB (the stack must be running)
+size:
+	docker compose exec -T seaweedfs sh < docker/seaweedfs/size.sh
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
