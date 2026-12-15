@@ -30,6 +30,8 @@ else
 fi
 
 # 3. Warehouse. STS and remote signing are off: Trino and Spark use their own static S3 keys.
+# The storage layout puts the schema name in every path, s3://<bucket>/<schema>/<table>-<uuid>/,
+# so `make size` can add up bytes per schema. {uuid} keeps a re-created table in a new folder.
 if curl -sf "${LK_URL}/warehouse" | grep -q "\"name\":\"${LAKEKEEPER_WAREHOUSE}\""; then
   echo "warehouse ${LAKEKEEPER_WAREHOUSE}: already exists"
 else
@@ -44,7 +46,12 @@ else
     "path-style-access": true,
     "flavor": "s3-compat",
     "sts-enabled": false,
-    "remote-signing-enabled": false
+    "remote-signing-enabled": false,
+    "storage-layout": {
+      "type": "full-hierarchy",
+      "namespace": "{name}",
+      "tabular": "{name}-{uuid}"
+    }
   },
   "storage-credential": {
     "type": "s3",
