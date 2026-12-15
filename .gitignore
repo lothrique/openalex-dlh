@@ -22,3 +22,6 @@ airflow/logs/
 CLAUDE.local.md
 docs/PLAN.md
 .claude/settings.local.json
+
+# Sandbox; drafting
+sandbox.ipynb
