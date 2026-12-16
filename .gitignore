@@ -21,6 +21,7 @@ airflow/logs/
 # Local planning and Claude Code instructions
 CLAUDE.local.md
 docs/PLAN.md
+docs/LEARNING_LOG.md
 .claude/settings.local.json
 
 # Sandbox; drafting
