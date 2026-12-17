@@ -1,9 +1,8 @@
 """Secrets must never be committed: check that git ignores them."""
 
+import pytest
 import subprocess
 from pathlib import Path
-
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 

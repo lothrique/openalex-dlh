@@ -5,7 +5,6 @@ The Trino half is trino/check.sql.
 """
 
 import sys
-
 from pyspark.sql import SparkSession
 
 SCHEMA = "iceberg.smoke"
@@ -16,7 +15,7 @@ TABLE = f"{SCHEMA}.check_table"
 EXPECTED_ROWS = [(1, "inserted"), (2, "merged"), (3, "merged"), (4, "trino read 3")]
 
 
-def write(spark):
+def write(spark: SparkSession) -> None:
     """Create a format-version 2 table, insert two rows, then MERGE into it."""
     # A failed run leaves the table behind for inspection, so remove it first
     spark.sql(f"DROP TABLE IF EXISTS {TABLE}")
@@ -35,7 +34,7 @@ def write(spark):
     """)
 
 
-def verify(spark):
+def verify(spark: SparkSession) -> None:
     """Check the format version and the rows, show the data files, then clean up."""
     properties = spark.sql(f"SHOW TBLPROPERTIES {TABLE}").collect()
     format_version = dict(properties).get("format-version")
