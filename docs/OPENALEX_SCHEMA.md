@@ -1,0 +1,97 @@
+# OpenAlex schema
+
+The fields of the OpenAlex data this project loads, and their types.
+
+## Reference tables (snapshot)
+
+Source: `s3://openalex/data/parquet/<entity>/`, snapshot of 2026-10-14. Types are as Spark reads the Parquet files. Run `docker compose exec spark spark-submit extraction/inspect_snapshot.py` to print them again.
+
+| Entity | Rows | Files | Parquet bytes |
+|---|---|---|---|
+| `topics` | 4,516 | 6 | 5,570,163 |
+| `subfields` | 252 | 2 | 189,661 |
+| `fields` | 26 | 1 | 19,253 |
+| `countries` | 247 | 6 | 104,623 |
+
+Row counts matched each `manifest.json`, and `id` was unique in all four.
+
+`bronze` keeps every column as it arrives. The "Used in silver" column says which ones the models will select.
+
+In the types below, `ref` is `struct<id: string, display_name: string>`.
+
+### topics
+
+| Column | Type | Used in silver |
+|---|---|---|
+| `id` | string | yes (key) |
+| `display_name` | string | yes |
+| `description` | string | yes |
+| `subfield` | ref | yes |
+| `field` | ref | yes |
+| `domain` | ref | yes |
+| `updated_date` | timestamp | yes |
+| `keywords` | array of struct<id, display_name, score: double> | no |
+| `legacy_keywords` | string | no |
+| `ids` | struct<openalex, wikipedia> | no |
+| `siblings` | array of ref | no |
+| `works_count`, `cited_by_count` | integer | no |
+| `works_api_url` | string | no |
+| `created_date` | timestamp | no |
+
+### subfields
+
+| Column | Type | Used in silver |
+|---|---|---|
+| `id` | string | yes (key) |
+| `display_name` | string | yes |
+| `description` | string | yes |
+| `field` | ref | yes |
+| `domain` | ref | yes |
+| `updated_date` | timestamp | yes |
+| `ids` | struct<openalex, wikidata, wikipedia> | no |
+| `display_name_alternatives` | array of string | no |
+| `topics`, `siblings` | array of ref | no |
+| `works_count`, `cited_by_count` | integer | no |
+| `works_api_url` | string | no |
+| `created_date` | timestamp | no |
+
+### fields
+
+| Column | Type | Used in silver |
+|---|---|---|
+| `id` | string | yes (key) |
+| `display_name` | string | yes |
+| `description` | string | yes |
+| `domain` | ref | yes |
+| `updated_date` | timestamp | yes |
+| `ids` | struct<openalex, wikidata, wikipedia> | no |
+| `display_name_alternatives` | array of string | no |
+| `subfields`, `siblings` | array of ref | no |
+| `works_count`, `cited_by_count` | integer | no |
+| `works_api_url` | string | no |
+| `created_date` | timestamp | no |
+
+### countries
+
+| Column | Type | Used in silver |
+|---|---|---|
+| `id` | string | yes |
+| `country_code` | string | yes (key: works refer to countries by this code) |
+| `display_name` | string | yes |
+| `continent` | ref | yes |
+| `is_global_south` | boolean | yes |
+| `updated_date` | timestamp | yes |
+| `alpha_3`, `full_name`, `description` | string | no |
+| `numeric`, `continent_id` | integer | no |
+| `wikidata_url`, `wikipedia_url` | string | no |
+| `display_name_alternatives` | array of string | no |
+| `ids` | struct<openalex, iso, wikidata, wikipedia> | no |
+| `works_count`, `cited_by_count` | long | no |
+| `authors_api_url`, `institutions_api_url`, `works_api_url` | string | no |
+| `created_date` | timestamp | no |
+
+### Things to remember
+- **Ids are URLs** (`https://openalex.org/T10001`, `https://openalex.org/subfields/1908`), while the topic list in `PLAN.md` uses short ids (`T10001`). Silver has to make them match.
+- **`works_count` and `cited_by_count` count all of OpenAlex**, not our slice. They are left out of silver so they are not mistaken for our numbers.
+- **Child lists are not needed.** `topics` points to its subfield, field and domain, so the lists in the parent tables repeat the same links.
+- **`numeric`** is also the name of a SQL type, so quote it if it is ever selected.
