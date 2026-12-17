@@ -1,4 +1,4 @@
-.PHONY: up down check size lint format test trino
+.PHONY: up down check size load-reference lint format test trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -18,6 +18,10 @@ check:
 # Bytes per schema and bucket total against 10 GB; fails above 8 GB (the stack must be running)
 size:
 	docker compose exec -T seaweedfs sh < docker/seaweedfs/size.sh
+
+# Load topics, subfields, fields and countries from the OpenAlex snapshot into bronze (safe to re-run)
+load-reference:
+	docker compose exec -T spark spark-submit extraction/load_reference.py
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
