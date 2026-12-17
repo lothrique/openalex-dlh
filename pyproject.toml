@@ -23,5 +23,9 @@ target-version = "py312"
 # E/W: pycodestyle, F: pyflakes, I: import order, B: bugbear, UP: pyupgrade
 select = ["E", "W", "F", "I", "B", "UP"]
 
+[tool.ruff.lint.isort]
+# One block of imports, without blank lines between standard library, third party and local ones
+no-sections = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
