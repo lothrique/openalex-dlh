@@ -29,3 +29,5 @@ no-sections = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Lets tests import the scripts in extraction/ (without pyspark: only the helpers in snapshot.py)
+pythonpath = ["extraction"]
