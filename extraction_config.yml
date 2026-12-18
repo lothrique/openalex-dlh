@@ -1,0 +1,47 @@
+# Everything that decides which works are pulled lives here and nowhere else.
+# Read by extraction/config.py. After changing it, recount (make count-works) before pulling.
+
+# Which OpenAlex works corpus to query: core (the default view), expansion or all.
+# Counts and pulls must use the same value, and every request sends it explicitly.
+corpus: core
+
+# A work belongs to the slice only through its primary topic (the highest-scoring one).
+# Short ids as in OpenAlex; requests are sent in batches of at most `batch_size` ids.
+topics:
+  - T10025
+  - T10048
+  - T10093
+  - T10224
+  - T10818
+  - T10921
+  - T11090
+  - T11415
+  - T10026
+  - T10095
+  - T10463
+  - T11323
+  - T11960
+  - T10591
+  - T10657
+  - T11682
+  - T11804
+  - T10020
+  - T10425
+  - T10622
+  - T10682
+  - T11262
+  - T11414
+  - T12220
+
+# First publication date to pull (inclusive). Decided from the counts in step 1 of Phase 2.
+start_date: "2022-01-01"
+
+# Works with more authors are not stored: the API filter is authors_count:<authors_cap + 1.
+# Keep it at 100 or below, because list responses cut author lists off at 100.
+authors_cap: 100
+
+# Upper limit for the whole lakehouse (10 GB). To be set from the 10,000-work pilot.
+max_works: 1000000
+
+# Topic ids per request. Above 10 ids in one filter the API allows only 1 request per second.
+batch_size: 10
