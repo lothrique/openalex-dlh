@@ -1,4 +1,4 @@
-.PHONY: up down check size load-reference lint format test trino
+.PHONY: up down check size load-reference confirm-filter count-works lint format test trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -22,6 +22,14 @@ size:
 # Load topics, subfields, fields and countries from the OpenAlex snapshot into bronze (safe to re-run)
 load-reference:
 	docker compose exec -T spark spark-submit extraction/load_reference.py
+
+# Check the works filter on one page (1 API request, about $0.0001)
+confirm-filter:
+	docker compose exec -T spark python extraction/confirm_filter.py
+
+# Count works per topic and year to pick the start date (one API request per topic, about $0.0024)
+count-works:
+	docker compose exec -T spark python extraction/count_works.py
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
