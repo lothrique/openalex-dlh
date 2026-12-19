@@ -11,10 +11,11 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/python \
 
 WORKDIR /app
 
-# Python and PySpark, with the exact versions recorded in uv.lock.
+# The project's dependencies (httpx, pyyaml) and the spark group (PySpark), with the exact
+# versions recorded in uv.lock. The dev group (Ruff, pytest) stays out of the image.
 # --no-cache: the downloaded archives would otherwise stay in the image.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-cache --only-group spark --python 3.12.13
+RUN uv sync --locked --no-cache --no-default-groups --group spark --python 3.12.13
 
 # Iceberg: the Spark integration, and the AWS SDK that S3FileIO needs.
 # Spark 4.1 is built with Scala 2.13.

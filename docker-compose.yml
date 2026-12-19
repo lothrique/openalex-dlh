@@ -122,9 +122,11 @@ services:
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_REGION: ${S3_REGION}
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY}
     volumes:
       - ./docker/spark/spark-defaults.conf:/app/conf/spark-defaults.conf:ro
       - ./extraction:/app/extraction:ro
+      - ./extraction_config.yml:/app/extraction_config.yml:ro
     depends_on:
       init:
         condition: service_completed_successfully
