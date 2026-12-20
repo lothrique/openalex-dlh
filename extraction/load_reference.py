@@ -5,21 +5,11 @@ Safe to re-run: each table is replaced by the full current snapshot.
 """
 
 import tempfile
+from iceberg_utils import expire_old_snapshots
 from pyspark.sql import SparkSession
 from snapshot import ENTITIES, check_row_count, download, read_manifest
 
 SCHEMA = "bronze"
-
-
-def expire_old_snapshots(spark: SparkSession, table: str) -> None:
-    """Keep only the current snapshot, so the replaced files are deleted from the bucket."""
-    spark.sql(f"""
-        CALL iceberg.system.expire_snapshots(
-            table => 'iceberg.{SCHEMA}.{table}',
-            older_than => current_timestamp(),
-            retain_last => 1
-        )
-    """)
 
 
 def load(spark: SparkSession, entity: str, folder: str) -> int:
@@ -37,7 +27,7 @@ def load(spark: SparkSession, entity: str, folder: str) -> int:
         .tableProperty("format-version", "2") \
         .createOrReplace()
     # fmt: on
-    expire_old_snapshots(spark, entity)
+    expire_old_snapshots(spark, f"{SCHEMA}.{entity}")
     return rows
 
 
