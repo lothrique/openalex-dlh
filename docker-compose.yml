@@ -127,6 +127,8 @@ services:
       - ./docker/spark/spark-defaults.conf:/app/conf/spark-defaults.conf:ro
       - ./extraction:/app/extraction:ro
       - ./extraction_config.yml:/app/extraction_config.yml:ro
+      # Raw API pages. Jobs that write here run as the host user (make pull-works), so the files are yours
+      - ./data:/app/data
     depends_on:
       init:
         condition: service_completed_successfully
