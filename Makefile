@@ -1,4 +1,4 @@
-.PHONY: up down check size load-reference confirm-filter count-works lint format test trino
+.PHONY: up down check size load-reference confirm-filter count-works pull-works lint format test trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -30,6 +30,13 @@ confirm-filter:
 # Count works per topic and year to pick the start date (one API request per topic, about $0.0024)
 count-works:
 	docker compose exec -T spark python extraction/count_works.py
+
+# Pull works into data/raw/works as the host user, up to LIMIT works in total (about $0.0001 per 100).
+# Resumes from state.json. Over 10000 works also needs APPROVED=1, after the owner approves the cost.
+LIMIT ?= 10000
+pull-works:
+	docker compose exec -T --user "$$(id -u):$$(id -g)" spark python extraction/pull_works.py \
+		--limit $(LIMIT) $(if $(APPROVED),--approved)
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
