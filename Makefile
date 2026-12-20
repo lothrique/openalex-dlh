@@ -1,4 +1,4 @@
-.PHONY: up down check size load-reference confirm-filter count-works pull-works lint format test trino
+.PHONY: up down check size load-reference confirm-filter count-works pull-works lint format test test-spark trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -50,6 +50,10 @@ format:
 
 test:
 	uv run pytest
+
+# The tests in tests/spark need PySpark, so they run inside the spark container (CI skips them)
+test-spark:
+	docker compose exec -T spark python -m pytest -p no:cacheprovider tests/spark
 
 # Open the Trino SQL shell (the stack must be running)
 trino:

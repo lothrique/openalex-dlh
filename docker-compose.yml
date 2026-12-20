@@ -126,6 +126,7 @@ services:
     volumes:
       - ./docker/spark/spark-defaults.conf:/app/conf/spark-defaults.conf:ro
       - ./extraction:/app/extraction:ro
+      - ./tests:/app/tests:ro
       - ./extraction_config.yml:/app/extraction_config.yml:ro
       # Raw API pages. Jobs that write here run as the host user (make pull-works), so the files are yours
       - ./data:/app/data
