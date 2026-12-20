@@ -90,6 +90,26 @@ In the types below, `ref` is `struct<id: string, display_name: string>`.
 | `authors_api_url`, `institutions_api_url`, `works_api_url` | string | no |
 | `created_date` | timestamp | no |
 
+## Works (API)
+
+Pulled by `extraction/pull_works.py` with `select=` of the 12 fields below (`SELECT` in that file). The pages are stored as the API returned them: nothing is trimmed, so nested structures stay whole for the later steps that derive authors, institutions, funders and awards. Types are from the API's JSON, not from Parquet: the Spark schema is written explicitly in the bronze job. Sizes are averages per work on a sample of 100 works (uncompressed JSON), so approximate.
+
+| Field | Type in JSON | About (bytes) | Used for |
+|---|---|---|---|
+| `id` | string (URL) | 34 | key; MERGE and dedup |
+| `doi` | string or null | 43 | |
+| `display_name` | string | 79 | title |
+| `publication_year`, `publication_date` | integer, string (`YYYY-MM-DD`) | 16 | start date window |
+| `cited_by_count` | integer | 3 | |
+| `primary_topic` | object (`id`, topic, subfield, field, domain, `score`) | 391 | the only link from a work to the slice |
+| `authorships` | array of objects (author, institutions, countries, raw affiliations) | 27,924 | `authors` and `institutions` are derived from it |
+| `awards` | array of objects (funder, award id) | 3,886 | `awards` is derived from it |
+| `is_authors_truncated` | boolean | 5 | drop works where it is true |
+| `funders` | array of objects | 1,228 | |
+| `referenced_works` | array of strings (work URLs) | 11,668 | citation edges |
+
+Not selected: `abstract_inverted_index` (rule), and the other 50 fields. The largest ones left out are `locations` (6,564), `concepts` (2,004), `topics` (1,182), `keywords` (1,125), `primary_location` (1,051) and `best_oa_location` (1,015). `authors_count` and `primary_topic.id` are filter-only.
+
 ### Things to remember
 - **Ids are URLs** (`https://openalex.org/T10001`, `https://openalex.org/subfields/1908`), while the topic list in `PLAN.md` uses short ids (`T10001`). Silver has to make them match.
 - **`works_count` and `cited_by_count` count all of OpenAlex**, not our slice. They are left out of silver so they are not mistaken for our numbers.
