@@ -1,4 +1,4 @@
-.PHONY: up down check size load-reference confirm-filter count-works pull-works lint format test test-spark trino
+.PHONY: up down check size load-reference confirm-filter count-works pull-works load-works clean-raw lint format test test-spark trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -37,6 +37,16 @@ LIMIT ?= 10000
 pull-works:
 	docker compose exec -T --user "$$(id -u):$$(id -g)" spark python extraction/pull_works.py \
 		--limit $(LIMIT) $(if $(APPROVED),--approved)
+
+# Load the pulled pages into bronze.works (safe to re-run), then show the bucket size
+load-works:
+	docker compose exec -T spark spark-submit extraction/load_works.py
+	$(MAKE) size
+
+# Delete the staged pages once they are loaded. state.json and cost_log.jsonl stay, so a pull resumes.
+clean-raw:
+	find data/raw/works -name 'page_*.json.gz' -delete
+	find data/raw/works -mindepth 1 -type d -empty -delete
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:
