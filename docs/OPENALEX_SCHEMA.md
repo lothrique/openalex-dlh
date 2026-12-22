@@ -108,6 +108,14 @@ Pulled by `extraction/pull_works.py` with `select=` of the 12 fields below (`SEL
 | `funders` | array of objects | 1,228 | |
 | `referenced_works` | array of strings (work URLs) | 11,668 | citation edges |
 
+**Measured on the 10,000-work pilot** (first topic batch, `bronze.works`): 1,662 bytes of Parquet per work (13 files, 16.6 MB), 2.2 KB per work as gzipped JSON. The first 200 works were much heavier (5.2 KB gzipped), because works with many authors, awards and references dominate, so sizes vary a lot between works.
+
+**Compared with a snapshot part file** (`works`, one record, schema only): the 12 fields have the same nested structure. The differences to remember in silver:
+- `publication_date` is a `date` in the snapshot and text in bronze: cast it.
+- `cited_by_count` is `int` in the snapshot, `bigint` in bronze. `primary_topic.score` is `float` there, `double` here.
+- `authorships` in bronze also has `contributor_roles`, `acted_on_behalf_of` and `author.type`, which the snapshot does not have yet. Field order differs, so always select columns by name.
+- `awards[].doi` and `is_authors_truncated` exist only in the API data.
+
 Not selected: `abstract_inverted_index` (rule), and the other 50 fields. The largest ones left out are `locations` (6,564), `concepts` (2,004), `topics` (1,182), `keywords` (1,125), `primary_location` (1,051) and `best_oa_location` (1,015). `authors_count` and `primary_topic.id` are filter-only.
 
 ### Things to remember
