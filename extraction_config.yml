@@ -33,14 +33,16 @@ topics:
   - T11414
   - T12220
 
-# First publication date to pull (inclusive). Decided from the counts in step 1 of Phase 2.
-start_date: "2022-01-01"
+# First publication date to pull (inclusive). Counts (core, cap 100): 873,374 works from 2017-01-01.
+# The 10,000-work pilot measured 1,662 bytes per work in bronze, so about 1.5 GB for this window.
+start_date: "2017-01-01"
 
 # Works with more authors are not stored: the API filter is authors_count:<authors_cap + 1.
 # Keep it at 100 or below, because list responses cut author lists off at 100.
 authors_cap: 100
 
-# Upper limit for the whole lakehouse (10 GB). To be set from the 10,000-work pilot.
+# Upper limit on works pulled. At 1,662 bytes per work in bronze, 1,000,000 works is about 1.7 GB,
+# so the 10 GB budget is not what limits it; the daily API budget is ($1 is about 1M works).
 max_works: 1000000
 
 # Topic ids per request. Above 10 ids in one filter the API allows only 1 request per second.

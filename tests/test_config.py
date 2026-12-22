@@ -22,7 +22,7 @@ def test_the_real_config_file_is_valid() -> None:
 
     assert len(config.topics) == 24
     assert config.corpus == "core"
-    assert config.start_date == date(2022, 1, 1)
+    assert config.start_date < date.today()  # the value itself lives only in the config file
 
 
 def test_topics_are_split_into_batches_of_at_most_batch_size() -> None:

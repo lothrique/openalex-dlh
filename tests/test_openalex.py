@@ -12,8 +12,9 @@ def config() -> ExtractionConfig:
 def test_filter_has_primary_topics_author_cap_and_start_date() -> None:
     result = works_filter(config(), ("T10025", "T10048"))
 
+    start = config().start_date.isoformat()  # the date itself lives only in the config file
     assert result == (
-        "primary_topic.id:T10025|T10048,authors_count:<101,from_publication_date:2022-01-01"
+        f"primary_topic.id:T10025|T10048,authors_count:<101,from_publication_date:{start}"
     )
 
 
