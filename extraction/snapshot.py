@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-ENTITIES = ("topics", "subfields", "fields", "countries")
+ENTITIES = ("topics", "subfields", "fields", "countries", "institutions", "funders")
 
 S3_PREFIX = "s3://openalex/"
 HTTPS_PREFIX = "https://openalex.s3.amazonaws.com/"
