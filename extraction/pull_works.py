@@ -138,7 +138,8 @@ def main() -> None:
 
     client = OpenAlexClient(config)
     state = load_state(config)
-    missing = max(limit - total_works(state), 0)
+    all_done = all(batch["done"] for batch in state["batches"])
+    missing = 0 if all_done else max(limit - total_works(state), 0)
     requests = math.ceil(missing / PAGE_SIZE)
     print(f"corpus={config.corpus}, limit {limit} works, {total_works(state)} already on disk")
     print(f"up to {requests} requests, about ${requests * COST_PER_LIST_REQUEST:.4f}")
