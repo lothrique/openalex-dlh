@@ -99,6 +99,10 @@ services:
     volumes:
       - ./trino/catalog:/etc/trino/catalog:ro
       - ./trino/jvm.config:/etc/trino/jvm.config:ro
+      - ./trino/config.properties:/etc/trino/config.properties:ro
+    # Hard cap: 3 GB heap + off-heap memory. If Trino ever needs more, Docker kills this
+    # container instead of WSL running out of memory and freezing the PC.
+    mem_limit: 4g
     ports:
       - "8080:8080"
     # Trino needs 40 s or more when the whole stack starts at once. Failed checks during
