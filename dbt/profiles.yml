@@ -1,0 +1,16 @@
+# Connection to the Trino container, from the host. No secrets here: this Trino has no
+# authentication (local only), so the file is committed. The env vars are optional.
+openalex:
+  target: dev
+  outputs:
+    dev:
+      type: trino
+      method: none
+      http_scheme: http
+      host: "{{ env_var('DBT_TRINO_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_TRINO_PORT', '8080') | int }}"
+      user: "{{ env_var('DBT_TRINO_USER', 'dbt') }}"
+      database: iceberg # the Trino catalog
+      schema: silver
+      # One query at a time: two heavy queries would compete for Trino's memory
+      threads: 1

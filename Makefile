@@ -1,4 +1,4 @@
-.PHONY: up down check size load-reference confirm-filter count-works pull-works load-works clean-raw lint format test test-spark trino
+.PHONY: up down check size load-reference confirm-filter count-works pull-works load-works clean-raw dbt-build lint format test test-spark trino
 
 # Start the stack, wait until it is healthy, then show its memory use
 up:
@@ -47,6 +47,11 @@ load-works:
 clean-raw:
 	find data/raw/works -name 'page_*.json.gz' -delete
 	find data/raw/works -mindepth 1 -type d -empty -delete
+
+# Build and test the dbt models in Trino, from the host (safe to re-run), then show the bucket size
+dbt-build:
+	uv run --group dbt dbt build --project-dir dbt --profiles-dir dbt
+	$(MAKE) size
 
 # Same checks as CI (.github/workflows/ci.yml)
 lint:

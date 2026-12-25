@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  # Written by the Spark jobs in extraction/, only read by dbt
+  - name: bronze
+    database: iceberg
+    schema: bronze
+    tables:
+      - name: works
+      - name: institutions
+      - name: funders
+      - name: topics
+      - name: subfields
+      - name: fields
+      - name: countries

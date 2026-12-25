@@ -1,0 +1,24 @@
+name: openalex
+version: "1.0.0"
+
+# Which profile in profiles.yml holds the Trino connection
+profile: openalex
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+
+flags:
+  # dbt sends anonymous usage statistics unless this is off
+  send_anonymous_usage_stats: false
+  # The future default. Silences a warning; it has no effect on our plain HTTP connection.
+  require_certificate_validation: true
+
+models:
+  openalex:
+    +materialized: table
+    # Iceberg table properties, written into the CREATE TABLE statement
+    +properties:
+      format_version: "2"
+    # Folder models/silver builds into the schema `silver`
+    silver:
+      +schema: silver

@@ -77,7 +77,7 @@ In the types below, `ref` is `struct<id: string, display_name: string>`.
 
 | Column | Type | Used in silver |
 |---|---|---|
-| `id` | string | yes |
+| `id` | string | no (a URL ending in the country code) |
 | `country_code` | string | yes (key: works refer to countries by this code) |
 | `display_name` | string | yes |
 | `continent` | ref | yes |
