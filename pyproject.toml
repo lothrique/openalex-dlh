@@ -10,6 +10,9 @@ dependencies = [
 ]
 
 [dependency-groups]
+dbt = [
+    "dbt-trino==1.12.0",
+]
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
