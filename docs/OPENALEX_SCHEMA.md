@@ -94,7 +94,7 @@ In the types below, `ref` is `struct<id: string, display_name: string>`.
 
 ### institutions
 
-All institutions in OpenAlex, not only those in our works. Silver keeps the ones that appear in `authorships`. The "Used in silver" column is a first guess, to be confirmed in Phase 3.
+All institutions in OpenAlex, not only those in our works. `silver.dim_institutions` keeps the ones that appear in `authorship_institutions` (15,852).
 
 | Column | Type | Used in silver |
 |---|---|---|
@@ -167,7 +167,7 @@ Not selected: `abstract_inverted_index` (rule), and the other 50 fields. The lar
 - **`works_count` and `cited_by_count` count all of OpenAlex**, not our slice. They are left out of silver so they are not mistaken for our numbers.
 - **Child lists are not needed.** `topics` points to its subfield, field and domain, so the lists in the parent tables repeat the same links.
 - **`numeric`** is also the name of a SQL type, so quote it if it is ever selected.
-- **The snapshot is older than the API data.** It is from 2026-10-14 (newest institution created 2026-10-08), the works are current. On the 10,000 pilot works, 60 of 2,437 institution ids (2.5%) and 1 of 1,933 funder ids are not in the snapshot tables: they are newer ids (`I44052...`). Silver must `LEFT JOIN` to `institutions` and `funders`, and keep the name, country and type that every authorship already carries.
+- **The snapshot is older than the API data.** It is from 2026-10-14 (newest institution created 2026-10-08), the works are current. On the 10,000 pilot works, 60 of 2,437 institution ids (2.5%) and 1 of 1,933 funder ids are not in the snapshot tables: they are newer ids (`I44052...`). So `dim_institutions` and `dim_funders` hold every id the works use and take the name (and for institutions the country and type) from the works when the snapshot has no row: `from_snapshot = false`. On the full data that is 503 of 15,852 institutions and 3 of 8,813 funders; a dbt test warns with the count.
 - **Measured on the full pull** (2017-01-01 start, 24 topics): 876,094 works pulled, 876,095 rows in `bronze.works`, 545 MB of Parquet in 116 files (622 bytes per work: bigger files compress better than the pilot's 13 small ones), whole bucket 0.63 GB. Per-year counts equal the API's, except 2026 (+1).
 - **Some works have no authors and some have future dates.** 12,355 works (1.4%) have an empty `authorships` list, so they give no authors rows. 44 works are dated 2027 (the latest is 2027-04-10): OpenAlex keeps the publisher's future dates, so do not assume `publication_date` is in the past.
 - **`MERGE` never deletes.** A work that leaves the slice (the API no longer returns it) stays in bronze: the table has 1 such stray 2026 row, left from the pilot. A periodic full re-pull cannot remove it either, so pruning needs an explicit step.
