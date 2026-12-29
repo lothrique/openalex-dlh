@@ -1,0 +1,42 @@
+version: 2
+
+# The relationships tests from the facts to these dimensions are in facts.yml.
+models:
+  - name: dim_authors
+    description: One row per author of our works.
+    columns:
+      - name: author_id
+        data_tests: [not_null, unique]
+
+  - name: dim_awards
+    description: One row per award listed on our works.
+    columns:
+      - name: award_id
+        data_tests: [not_null, unique]
+      - name: funder_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_funders')
+                field: funder_id
+
+  - name: dim_institutions
+    description: One row per institution of our authorships.
+    data_tests: [all_from_snapshot]
+    columns:
+      - name: institution_id
+        data_tests: [not_null, unique]
+
+  - name: dim_funders
+    description: One row per funder listed on our works.
+    data_tests: [all_from_snapshot]
+    columns:
+      - name: funder_id
+        data_tests: [not_null, unique]
+
+  - name: dim_topics
+    description: One row per primary topic of our works.
+    data_tests: [all_from_snapshot]
+    columns:
+      - name: topic_id
+        data_tests: [not_null, unique]
