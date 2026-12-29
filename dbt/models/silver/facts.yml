@@ -6,6 +6,12 @@ models:
     columns:
       - name: work_id
         data_tests: [not_null, unique]
+      - name: topic_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_topics')
+                field: topic_id
 
   - name: work_authorships
     description: One row per author on a work, for authors that have an id.
@@ -24,7 +30,12 @@ models:
       - name: author_order
         data_tests: [not_null]
       - name: author_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_authors')
+                field: author_id
 
   - name: authorship_institutions
     description: One row per institution of an authorship.
@@ -43,7 +54,18 @@ models:
       - name: author_order
         data_tests: [not_null]
       - name: institution_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_institutions')
+                field: institution_id
+      - name: country_code
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_countries')
+                field: country_code
 
   - name: work_awards
     description: One row per award listed on a work.
@@ -60,7 +82,18 @@ models:
                 to: ref('works')
                 field: work_id
       - name: award_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_awards')
+                field: award_id
+      - name: funder_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_funders')
+                field: funder_id
 
   - name: work_funders
     description: One row per funder listed on a work.
@@ -77,4 +110,9 @@ models:
                 to: ref('works')
                 field: work_id
       - name: funder_id
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_funders')
+                field: funder_id
