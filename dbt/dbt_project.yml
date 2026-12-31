@@ -19,6 +19,8 @@ models:
     # Iceberg table properties, written into the CREATE TABLE statement
     +properties:
       format_version: "2"
-    # Folder models/silver builds into the schema `silver`
+    # Folder models/silver builds into the schema `silver`, models/gold into `gold`
     silver:
       +schema: silver
+    gold:
+      +schema: gold

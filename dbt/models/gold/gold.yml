@@ -1,0 +1,101 @@
+version: 2
+
+# Every count is a count of works in our data (the slice), not of all of OpenAlex. Publication
+# years include 2027: a few works carry the publisher's future date.
+# 2026 is inflated by Zenodo uploads (DOI prefix 10.5281: 108,250 works, against 13,117 in 2025),
+# so do not read the jump from 2025 to 2026 as growth in research.
+models:
+  - name: works_per_topic_year
+    description: Works per primary topic and publication year.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [topic_id, publication_year]
+    columns:
+      - name: topic_id
+        data_tests: [not_null]
+      - name: publication_year
+        data_tests: [not_null]
+      - name: works_count
+        data_tests: [not_null]
+
+  - name: authors_per_work_by_year
+    description: >
+      Average, approximate median and maximum number of authors per work and publication year.
+      Works with more than 100 authors are not in the data, so these numbers are capped.
+    columns:
+      - name: publication_year
+        data_tests: [not_null, unique]
+      - name: avg_authors
+        data_tests: [not_null]
+
+  - name: top_authors
+    description: >
+      The 100 authors with the most works in our data. It is not a ranking of researchers: the
+      highest counts include single authors with over 1,000 Zenodo uploads and automated astronomy
+      transient reports. Author ids come from OpenAlex's author matching, which can merge two
+      people or split one.
+    columns:
+      - name: author_rank
+        data_tests: [not_null, unique]
+      - name: author_id
+        data_tests: [not_null, unique]
+
+  - name: collaboration_pairs
+    description: >
+      Author pairs with at least 3 shared works, counting only works with at most 10 authors.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [author_id_1, author_id_2]
+    columns:
+      - name: author_id_1
+        data_tests: [not_null]
+      - name: author_id_2
+        data_tests: [not_null]
+      - name: shared_works_count
+        data_tests: [not_null]
+
+  - name: output_by_country
+    description: >
+      Works per author country and publication year. Countries that appear only on authors
+      without an id are missed: about 1.2% of work and country pairs.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [country_code, publication_year]
+    columns:
+      - name: country_code
+        data_tests: [not_null]
+      - name: publication_year
+        data_tests: [not_null]
+      - name: works_count
+        data_tests: [not_null]
+
+  - name: output_by_institution
+    description: >
+      Works per institution and publication year. Institutions that appear only on authors
+      without an id are missed: about 1.5% of work and institution pairs.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [institution_id, publication_year]
+    columns:
+      - name: institution_id
+        data_tests: [not_null]
+      - name: publication_year
+        data_tests: [not_null]
+      - name: works_count
+        data_tests: [not_null]
+
+  - name: top_funders
+    description: >
+      One row per funder: the works that name it (as a funder or on an award) and the distinct
+      awards of that funder seen on those works.
+    columns:
+      - name: funder_rank
+        data_tests: [not_null, unique]
+      - name: funder_id
+        data_tests: [not_null, unique]
+      - name: works_count
+        data_tests: [not_null]
